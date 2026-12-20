@@ -1,0 +1,10 @@
+Grid 800 x 272 x 240 at 0.04 m. Compare only cases in this batch.
+Formation A vs D at 100.0 km/h
+Discarded the first 2 flow-through(s). End at 4.50.
+A advantage = 100 * (D - A) / D. Positive means A has less drag.
+Adjacent samples are correlated. Block differences are descriptive.
+window,start_s,end_s,samples,A_N,D_N,D_minus_A_N,A_advantage_pct,power_gap_kW,solo_N,A_vs_9solo_saving_pct,D_vs_9solo_saving_pct
+mean,2.30688,5.184,334,1683.488,1803.367,119.8793,6.647525,3.32998,276.5872,32.37062,27.55481
+block1,2.30688,3.26592,112,1687.761,1803.374,115.6133,6.410941,3.211479,277.9045,32.52034,27.89792
+block2,3.27456,4.22496,111,1684.473,1799.487,115.0145,6.391514,3.194846,275.8598,32.15262,27.52006
+block3,4.2336,5.184,111,1678.192,1807.24,129.0485,7.140642,3.584682,275.9855,32.4364,27.24094

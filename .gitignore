@@ -1,0 +1,11 @@
+/bin/
+/obj/
+/runs/
+.venv/
+__pycache__/
+*.py[cod]
+*.f32
+*.u32
+*.log
+*.zip
+.DS_Store
