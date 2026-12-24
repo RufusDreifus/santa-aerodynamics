@@ -4,11 +4,29 @@ Would a compact grid of nine reindeer be easier to pull through the air than one
 
 At **100 km/h**, the paired formation had **6.65% less mean drag** than the 3 × 3 grid in this simulation. The difference was about **120 N**, or **3.33 kW (4.5 hp)** of power to overcome aerodynamic drag. Both formations had the same projected frontal area on the computational grid.
 
-[View the force histories](results/) · [Read the numerical summary](results/summary.txt) · [Inspect the solver setup](src/setup.cpp)
+**Follow-up · [Should Santa fly like geese?](#v-formation)** The V tested here produced **50.08% more drag** than the pairs. The V run took about **12 min 28 s** on a single **NVIDIA Quadro RTX 4000 (8 GB)** with **52,224,000 cells**.
+
+[View the force histories](results/) · [Original summary](results/summary.txt) · [V summary](results/B/summary.txt) · [Inspect the solver setup](src/setup.cpp)
 
 <img src="results/Santa_Wakes.png" alt="Top view of the two reindeer wakes at 5.184 seconds. Air flows from right to left. The paired formation averaged 1,683 N of drag and the compact grid averaged 1,803 N." width="660">
 
 The image shows one instantaneous horizontal slice through the torsos. Yellow and orange indicate slower streamwise flow. Dark blue corresponds to the inlet speed. The white regions are sections through the stationary bodies. The drag values come from the total force on the three-dimensional geometry, averaged over time.
+
+## V formation
+
+In the follow-up we kept the leader, the other eight bodies and the 3 m spacing between rows. In A the followers stay 0.8 m either side of the centreline. In B each successive pair spreads another 0.8 m to each side, reaching ±3.2 m at the back.
+
+<img src="results/Santa_V_Layouts.png" alt="Top views of nine reindeer. Behind one leader, A has two parallel files and B spreads into a V with a 6.4 m gap between the rear body centres." width="540">
+
+At 100 km/h the mean drag rose from **1,683.49 N** in A to **2,526.54 N** in B. That is a difference of **843 N**, or **23.42 kW** of extra power to overcome aerodynamic drag at this speed. The percentage uses A as the reference, 100 × (B − A) / A. The three consecutive blocks gave increases of 50.00%, 49.78% and 50.46%.
+
+The V produced just 1.50% more drag than nine times the isolated-body result. That is consistent with much less shelter from the wakes of the reindeer ahead. We have no uncertainty estimate to establish whether the 1.50% difference is meaningful.
+
+This test covers **one V angle and spacing** with fixed bodies. The projected frontal area tripled from 1.3584 to 4.0752 m². The corresponding fraction of the tunnel cross-section rose from 1.30% to 3.90%. The V leaves 1.84 m to the nearest side boundary. A wider-domain study would help isolate boundary effects. These models have no lifting wings, so the comparison cannot test how birds exploit wingtip upwash.
+
+**Run time.** The V case used a single NVIDIA Quadro RTX 4000 with 8 GB of VRAM. The 800 × 272 × 240 lattice contains 52,224,000 cells. Advancing 60,000 steps (5.184 s of simulated time) took approximately 12 min 28 s of wall time, including setup and field output. This estimate uses the original ZIP entry times for `B/case.txt` (17:14:44) and `B/complete.txt` (17:27:12). Video encoding followed separately.
+
+[V launcher](Santa_V.py) · [V force history](results/B/history.csv) · [V parameters](results/B/meta.json) · [FluidX3D by Dr. Moritz Lehmann](https://github.com/ProjectPhysX/FluidX3D)
 
 ## What was measured
 
@@ -18,26 +36,27 @@ The image shows one instantaneous horizontal slice through the torsos. Yellow an
 | Nine isolated reindeer, calculated as 9 × solo | 2,489.28 N | Reference |
 | A · One leader followed by four pairs | 1,683.49 N | 32.37% |
 | D · Three rows of three | 1,803.37 N | 27.55% |
+| B · One leader with two diverging files | 2,526.54 N | −1.50% |
 
-The two team simulations used 3 m longitudinal spacing and 1.6 m between neighbours in each row. Each had a projected area of 1.3584 m² after voxelization. The letters match the [layout file](geometry/placements.csv). B and C are untested concepts.
+The original A and D simulations used 3 m longitudinal spacing and 1.6 m between neighbours in each row. Each had a projected area of 1.3584 m² after voxelization. The letters match the [layout file](geometry/placements.csv). C (single file) remains untested.
 
-We discarded two flow-through times (2.304 s) and averaged the remaining 334 samples, from 2.30688 to 5.184 s. The percentage advantage is 100 × (D − A) / D. Across three consecutive blocks it was 6.41%, 6.39% and 7.14%. Adjacent samples are correlated. These blocks show variation within one run per configuration.
+We discarded two flow-through times (2.304 s) and averaged the remaining 334 samples, from 2.30688 to 5.184 s. For the original A and D comparison, the percentage advantage is 100 × (D − A) / D. Across three consecutive blocks it was 6.41%, 6.39% and 7.14%. Adjacent samples are correlated. These blocks show variation within one run per configuration.
 
 **Limits.** This educational comparison uses fixed poses, a coarse grid and prescribed equilibrium conditions on all six outer faces. Antlers, legs, boundary layers and wake interactions have limited resolution. Grid and domain independence remain untested. There is no sleigh, tow line, propulsion model or moving limb. Total drag cannot tell us which reindeer works hardest.
 
 ## Check the results without a GPU
 
-From the repository root, run the following with Python 3.9 or newer. It reads the three archived force histories and uses only the Python standard library.
+From the repository root, run the following with Python 3.9 or newer. It reads all four archived force histories and uses only the Python standard library.
 
 ```bash
 python3 verify.py
 ```
 
-The [results directory](results/) includes each case's parameters, completion marker, full force history and final wake image. The CSV records total drag in newtons, two transverse force components, the peak absolute axial velocity ratio on the saved slice and the mean lattice density on that slice.
+The [results directory](results/) includes each case's parameters, completion marker and full force history. A, D and solo also include final wake images. The V archive includes the layout diagram. The launcher uses the published A mean rounded to 0.001 N. The verifier uses the full history, so the final decimal place of the force difference can vary. The CSV records total drag in newtons, two transverse force components, the peak absolute axial velocity ratio on the saved slice and the mean lattice density on that slice.
 
 ## Reproduce the runs on Linux
 
-The published runs used a Quadro RTX 4000. You need a working OpenCL runtime and device driver, a C++17 compiler, the OpenCL loader, Python 3 and its venv module. The OpenCL headers are included. Allow around 2 GB for local run output. The main solver arrays use about 3.5 GB of device memory, including one allocation of about 1,893 MiB. Leave additional memory for the driver and display.
+The published runs used a Quadro RTX 4000. You need a working OpenCL runtime and device driver, a C++17 compiler, the OpenCL loader, Python 3 and its venv module. The OpenCL headers are included. Allow around 3 GB for local run output. The main solver arrays use about 3.5 GB of device memory, including one allocation of about 1,893 MiB. Leave additional memory for the driver and display.
 
 ```bash
 python3 -m venv .venv
@@ -45,10 +64,21 @@ source .venv/bin/activate
 python3 -m pip install -r requirements.txt
 bash build.sh
 python3 run.py smoke
+# Original cases A, D and solo
 python3 Santa_Retry.py --device 0
+# Follow-up B only
+python3 Santa_V.py --device 0
 ```
 
-Select the OpenCL device ID printed by the smoke test if it differs from 0. The smoke test checks hardware only. **Use Santa_Retry.py for the published cases.** It sets all three domains to the same dimensions, runs A, D and solo sequentially and saves a new batch under `runs/`. The shorter presets in `run.py` were used for exploratory work. The optional compact fallback changes the domain and was not used here.
+Select the OpenCL device ID printed by the smoke test if it differs from 0. The smoke test checks hardware only. **Santa_Retry.py** runs A, D and solo sequentially in the original domain and saves a new batch under `runs/`. The shorter presets in `run.py` were used for exploratory work. The optional compact fallback changes the domain and was not used here.
+
+**Santa_V.py** runs B independently with the same grid, time step and sampling window. You can skip Santa_Retry.py to run B alone. Use `python3 Santa_V.py --prepare-only` to check the V inputs and draw the layouts without a GPU. The launcher compares B against the published A mean. It renders a synchronized A wake only if it finds the original A history and matching local fields. Otherwise the A panel shows a labelled layout. The full velocity fields stay local.
+
+To compare a fresh B run with the archived A, D and solo force histories, replace YOUR_V_DIRECTORY with the folder printed by Santa_V.py. For a new baseline, replace `results` with the corresponding Santa_Retry.py output folder.
+
+```bash
+python3 verify.py results --vee runs/YOUR_V_DIRECTORY
+```
 
 To prepare the inputs without running the solver, use `python3 Santa_Retry.py --prepare-only`. Each mask comes from the included 40 mm voxel list. The optional `masks.py` script rebuilds the lists from the posed STL if VTK is installed. The STL coordinates are in metres.
 

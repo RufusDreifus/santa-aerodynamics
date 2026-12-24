@@ -1,0 +1,12 @@
+Santa wind tunnel | V formation | 100 km/h
+Reference A and D are the published means at github.com/RufusDreifus/santa-aerodynamics.
+A (pairs) 1683.488 N, B (V) 2526.543 N, D (grid) 1803.367 N.
+V minus pairs: +843.055 N, +50.08% relative to A, +23.418 kW at 100 km/h.
+Positive means more team drag for the V. This measures drag, not the energy cost of flight.
+Projected area A = 1.3584 m², B = 4.0752 m². Cross-section blockage 1.30% vs 3.90%.
+One geometry per team. Fixed reindeer, no sleigh, no flapping wings. Check box width before generalizing.
+Mean over 334 observations, 2.30688 to 5.184 s. Three consecutive B block means follow.
+Block 1: 2.30688 to 3.26592 s, 2531.579 N
+Block 2: 3.27456 to 4.22496 s, 2523.006 N
+Block 3: 4.23360 to 5.18400 s, 2525.000 N
+Adjacent samples are correlated. Block values are descriptive.

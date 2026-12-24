@@ -1,21 +1,31 @@
-"""Recalculate the comparison for the original 800 x 272 x 240 runs. Standard library only."""
+"""Recompute the drag comparisons from the archived CSVs or local runs."""
+import argparse
 import csv
 import json
 import math
-import sys
 from pathlib import Path
 from statistics import mean
 
-root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent / "results"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("batch", nargs="?", type=Path, help="folder containing A, D and solo")
+parser.add_argument("--vee", type=Path, help="separate Santa_V_* run folder containing B")
+args = parser.parse_args()
+root = args.batch or Path(__file__).resolve().parent / "results"
+vee = (args.vee or root) / "B"
+folders = {case: root / case for case in ("A", "D", "solo")}
+# The default archive must include B. Original local batches only have A, D and solo.
+if args.vee or not args.batch or vee.exists():
+    folders["B"] = vee
+areas = {"A": 1.3584, "D": 1.3584, "solo": 0.4528, "B": 4.0752}
 speed = 100 / 3.6
 drag = {}
-for case in ("A", "D", "solo"):
-    folder = root / case
+for case, folder in folders.items():
     meta = json.loads((folder / "meta.json").read_text())
-    expected = dict(case=case, nx=800, ny=272, nz=240, rate=25, lead=650, z0=114,
+    expected = dict(case=case, layout=case, area_m2=areas[case],
+                    nx=800, ny=272, nz=240, rate=25, lead=650, z0=114,
                     bodies=1 if case == "solo" else 9, steps=60000, stride=100,
                     U_m_s=speed, dx_m=0.04, dt_s=0.0000864)
-    if any(meta[k] != v for k, v in expected.items()):
+    if any(meta.get(k) != v for k, v in expected.items()):
         raise ValueError(f"{case} has different run settings")
     if int((folder / "complete.txt").read_text()) != meta["steps"]:
         raise ValueError(f"{case} is incomplete")
@@ -36,9 +46,19 @@ for case in ("A", "D", "solo"):
 print("Mean drag in N after two flow-throughs. Positive advantage means lower drag for A.")
 print("window     n         A         D      solo   A advantage   gap (kW)   A vs 9 solo   D vs 9 solo")
 # First block receives the extra sample so the blocks match numpy.array_split.
-for label, interval in [("overall", slice(None)), ("block 1", slice(0,112)),
-                        ("block 2", slice(112,223)), ("block 3", slice(223,None))]:
+windows = [("overall", slice(None)), ("block 1", slice(0, 112)),
+           ("block 2", slice(112, 223)), ("block 3", slice(223, None))]
+for label, interval in windows:
     a, d, solo = [mean(drag[k][interval]) for k in ("A", "D", "solo")]
     n = len(drag["A"][interval])
     print(f"{label:8} {n:3} {a:9.3f} {d:9.3f} {solo:9.3f} {1-a/d:12.4%}"
           f" {(d-a)*speed/1000:10.4f} {1-a/(9*solo):13.4%} {1-d/(9*solo):13.4%}")
+
+if "B" in drag:
+    print("\nV formation. Positive differences mean higher drag for B.")
+    print("window     n       B (N)   B - A (N)     B vs A    gap (kW)    9 solo (N)   B vs 9 solo")
+    for label, interval in windows:
+        a, b, solo = [mean(drag[k][interval]) for k in ("A", "B", "solo")]
+        n = len(drag["B"][interval])
+        print(f"{label:8} {n:3} {b:11.3f} {b-a:11.3f} {b/a-1:10.4%}"
+              f" {(b-a)*speed/1000:11.4f} {9*solo:13.3f} {b/(9*solo)-1:13.4%}")
