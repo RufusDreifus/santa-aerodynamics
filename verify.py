@@ -7,16 +7,20 @@ from pathlib import Path
 from statistics import mean
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("batch", nargs="?", type=Path, help="folder containing A, D and solo")
+parser.add_argument("batch", nargs="?", type=Path, help="folder containing archived cases")
 parser.add_argument("--vee", type=Path, help="separate Santa_V_* run folder containing B")
+parser.add_argument("--converging", type=Path, help="separate Santa_ConvergingV_* run folder containing E")
 args = parser.parse_args()
 root = args.batch or Path(__file__).resolve().parent / "results"
 vee = (args.vee or root) / "B"
+converging = (args.converging or root) / "E"
 folders = {case: root / case for case in ("A", "D", "solo")}
 # The default archive must include B. Original local batches only have A, D and solo.
 if args.vee or not args.batch or vee.exists():
     folders["B"] = vee
-areas = {"A": 1.3584, "D": 1.3584, "solo": 0.4528, "B": 4.0752}
+if args.converging or not args.batch or converging.exists():
+    folders["E"] = converging
+areas = {"A": 1.3584, "D": 1.3584, "solo": 0.4528, "B": 4.0752, "E": 4.0752}
 speed = 100 / 3.6
 drag = {}
 for case, folder in folders.items():
@@ -62,3 +66,13 @@ if "B" in drag:
         n = len(drag["B"][interval])
         print(f"{label:8} {n:3} {b:11.3f} {b-a:11.3f} {b/a-1:10.4%}"
               f" {(b-a)*speed/1000:11.4f} {9*solo:13.3f} {b/(9*solo)-1:13.4%}")
+
+if "E" in drag:
+    reference = "B" if "B" in drag else "A"
+    print(f"\nConverging V formation. Positive E - {reference} means higher drag for E.")
+    print(f"window     n       E (N) {reference:>9} (N)   E - {reference} (N)   E vs {reference}")
+    for label, interval in windows:
+        e = mean(drag["E"][interval])
+        ref = mean(drag[reference][interval])
+        n = len(drag["E"][interval])
+        print(f"{label:8} {n:3} {e:11.3f} {ref:11.3f} {e-ref:16.3f} {e/ref-1:11.4%}")
