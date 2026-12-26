@@ -1,0 +1,12 @@
+Santa wind tunnel | downstream-converging V | 100 km/h
+Reference A and D are the published means at github.com/RufusDreifus/santa-aerodynamics.
+A (pairs) 1683.488 N, E (converging V) 2523.078 N, D (grid) 1803.367 N.
+E minus pairs: +839.590 N, +49.87% relative to A, +23.322 kW at 100 km/h.
+Positive means more team drag for the converging V. This measures drag, not the energy cost of flight.
+Projected area A = 1.3584 m², E = 4.0752 m². Cross-section blockage 1.30% vs 3.90%.
+One geometry per team. Fixed reindeer, no sleigh, no flapping wings. This mirrored V is one layout, not a formation optimum.
+Mean over 334 observations, 2.30688 to 5.184 s. Three consecutive E block means follow.
+Block 1: 2.30688 to 3.26592 s, 2526.631 N
+Block 2: 3.27456 to 4.22496 s, 2520.485 N
+Block 3: 4.23360 to 5.18400 s, 2522.087 N
+Adjacent samples are correlated. Block values are descriptive.

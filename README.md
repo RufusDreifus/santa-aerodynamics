@@ -26,7 +26,7 @@ This test covers **one V angle and spacing** with fixed bodies. The projected fr
 
 **Run time.** The V case used a single NVIDIA Quadro RTX 4000 with 8 GB of VRAM. The 800 × 272 × 240 lattice contains 52,224,000 cells. Advancing 60,000 steps (5.184 s of simulated time) took approximately 12 min 28 s of wall time, including setup and field output. This estimate uses the original ZIP entry times for `B/case.txt` (17:14:44) and `B/complete.txt` (17:27:12). Video encoding followed separately.
 
-[V launcher](Santa_V.py) · [V force history](results/B/history.csv) · [V parameters](results/B/meta.json) · [FluidX3D by Dr. Moritz Lehmann](https://github.com/ProjectPhysX/FluidX3D)
+[V launcher](Santa_V.py) · [V force history](results/B/history.csv) · [V parameters](results/B/meta.json) · [Converging-V launcher](Santa_ConvergingV.py) · [E force history](results/E/history.csv) · [E parameters](results/E/meta.json) · [FluidX3D by Dr. Moritz Lehmann](https://github.com/ProjectPhysX/FluidX3D)
 
 ## What was measured
 
@@ -37,22 +37,23 @@ This test covers **one V angle and spacing** with fixed bodies. The projected fr
 | A · One leader followed by four pairs | 1,683.49 N | 32.37% |
 | D · Three rows of three | 1,803.37 N | 27.55% |
 | B · One leader with two diverging files | 2,526.54 N | −1.50% |
+| E · Four pairs narrowing to one downstream | 2,523.08 N | −1.36% |
 
-The original A and D simulations used 3 m longitudinal spacing and 1.6 m between neighbours in each row. Each had a projected area of 1.3584 m² after voxelization. The letters match the [layout file](geometry/placements.csv). C (single file) remains untested.
+The original A and D simulations used 3 m longitudinal spacing and 1.6 m between neighbours in each row. Each had a projected area of 1.3584 m² after voxelization. B and E both have 4.0752 m² projected area. E uses 3 m longitudinal spacing and 0.8 m lateral steps per arm, narrowing from two reindeer upstream to one downstream. The letters match the [layout file](geometry/placements.csv). C (single file) remains untested.
 
-We discarded two flow-through times (2.304 s) and averaged the remaining 334 samples, from 2.30688 to 5.184 s. For the original A and D comparison, the percentage advantage is 100 × (D − A) / D. Across three consecutive blocks it was 6.41%, 6.39% and 7.14%. Adjacent samples are correlated. These blocks show variation within one run per configuration.
+We discarded two flow-through times (2.304 s) and averaged the remaining 334 samples, from 2.30688 to 5.184 s. For the original A and D comparison, the percentage advantage is 100 × (D − A) / D. Across three consecutive blocks it was 6.41%, 6.39% and 7.14%. B and E use this same averaging window: B averaged 2,526.543 N and E 2,523.078 N, a nominal E − B difference of −3.465 N (−0.137%). The three block differences are small and descriptive; there is one run per V layout, so this does not establish a repeatable drag reduction. Adjacent samples are correlated.
 
 **Limits.** This educational comparison uses fixed poses, a coarse grid and prescribed equilibrium conditions on all six outer faces. Antlers, legs, boundary layers and wake interactions have limited resolution. Grid and domain independence remain untested. There is no sleigh, tow line, propulsion model or moving limb. Total drag cannot tell us which reindeer works hardest.
 
 ## Check the results without a GPU
 
-From the repository root, run the following with Python 3.9 or newer. It reads all four archived force histories and uses only the Python standard library.
+From the repository root, run the following with Python 3.9 or newer. It reads all five archived force histories and uses only the Python standard library.
 
 ```bash
 python3 verify.py
 ```
 
-The [results directory](results/) includes each case's parameters, completion marker and full force history. A, D and solo also include final wake images. The V archive includes the layout diagram. The launcher uses the published A mean rounded to 0.001 N. The verifier uses the full history, so the final decimal place of the force difference can vary. The CSV records total drag in newtons, two transverse force components, the peak absolute axial velocity ratio on the saved slice and the mean lattice density on that slice.
+The [results directory](results/) includes each case's parameters, completion marker and full force history. A, D and solo also include final wake images. The B and E V cases include layout diagrams. The launcher uses the published A mean rounded to 0.001 N. The verifier uses the full history, so the final decimal place of the force difference can vary. The CSV records total drag in newtons, two transverse force components, the peak absolute axial velocity ratio on the saved slice and the mean lattice density on that slice.
 
 ## Reproduce the runs on Linux
 
@@ -68,11 +69,15 @@ python3 run.py smoke
 python3 Santa_Retry.py --device 0
 # Follow-up B only
 python3 Santa_V.py --device 0
+# Follow-up E only: downstream-converging V
+python3 Santa_ConvergingV.py --device 0
 ```
 
 Select the OpenCL device ID printed by the smoke test if it differs from 0. The smoke test checks hardware only. **Santa_Retry.py** runs A, D and solo sequentially in the original domain and saves a new batch under `runs/`. The shorter presets in `run.py` were used for exploratory work. The optional compact fallback changes the domain and was not used here.
 
 **Santa_V.py** runs B independently with the same grid, time step and sampling window. You can skip Santa_Retry.py to run B alone. Use `python3 Santa_V.py --prepare-only` to check the V inputs and draw the layouts without a GPU. The launcher compares B against the published A mean. It renders a synchronized A wake only if it finds the original A history and matching local fields. Otherwise the A panel shows a labelled layout. The full velocity fields stay local.
+
+**Santa_ConvergingV.py** runs E with a mirrored V that narrows downstream. It uses a temporary placement table, leaving `geometry/placements.csv` unchanged. The launcher's own summary compares E with A; `verify.py` compares E directly with B over the same saved time window.
 
 To compare a fresh B run with the archived A, D and solo force histories, replace YOUR_V_DIRECTORY with the folder printed by Santa_V.py. For a new baseline, replace `results` with the corresponding Santa_Retry.py output folder.
 
@@ -80,7 +85,13 @@ To compare a fresh B run with the archived A, D and solo force histories, replac
 python3 verify.py results --vee runs/YOUR_V_DIRECTORY
 ```
 
-To prepare the inputs without running the solver, use `python3 Santa_Retry.py --prepare-only`. Each mask comes from the included 40 mm voxel list. The optional `masks.py` script rebuilds the lists from the posed STL if VTK is installed. The STL coordinates are in metres.
+To compare a fresh E run with archived B, replace YOUR_CONVERGING_V_DIRECTORY with the folder printed by Santa_ConvergingV.py.
+
+```bash
+python3 verify.py results --converging runs/YOUR_CONVERGING_V_DIRECTORY
+```
+
+To prepare E without running the solver, use `python3 Santa_ConvergingV.py --prepare-only`. To prepare the original A, D and solo inputs, use `python3 Santa_Retry.py --prepare-only`. Each mask comes from the included 40 mm voxel list. The optional `masks.py` script rebuilds the lists from the posed STL if VTK is installed. The STL coordinates are in metres.
 
 To recreate the still from the archived snapshots, run the following after installing the Python dependencies.
 
