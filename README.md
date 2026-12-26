@@ -6,6 +6,8 @@ At **100 km/h**, the paired formation had **6.65% less mean drag** than the 3 ×
 
 **Follow-up · [Should Santa fly like geese?](#v-formation)** The V tested here produced **50.08% more drag** than the pairs. The V run took about **12 min 28 s** on a single **NVIDIA Quadro RTX 4000 (8 GB)** with **52,224,000 cells**.
 
+**Latest case · [Can a converging V cut drag?](#converging-v-follow-up)** Reversing the V gave a mean drag **0.14% lower** than the diverging V over the same time window. With one run per layout, this small difference is not evidence of a repeatable reduction.
+
 [View the force histories](results/) · [Original summary](results/summary.txt) · [V summary](results/B/summary.txt) · [Inspect the solver setup](src/setup.cpp)
 
 <img src="results/Santa_Wakes.png" alt="Top view of the two reindeer wakes at 5.184 seconds. Air flows from right to left. The paired formation averaged 1,683 N of drag and the compact grid averaged 1,803 N." width="660">
@@ -25,6 +27,14 @@ The V produced just 1.50% more drag than nine times the isolated-body result. Th
 This test covers **one V angle and spacing** with fixed bodies. The projected frontal area tripled from 1.3584 to 4.0752 m². The corresponding fraction of the tunnel cross-section rose from 1.30% to 3.90%. The V leaves 1.84 m to the nearest side boundary. A wider-domain study would help isolate boundary effects. These models have no lifting wings, so the comparison cannot test how birds exploit wingtip upwash.
 
 **Run time.** The V case used a single NVIDIA Quadro RTX 4000 with 8 GB of VRAM. The 800 × 272 × 240 lattice contains 52,224,000 cells. Advancing 60,000 steps (5.184 s of simulated time) took approximately 12 min 28 s of wall time, including setup and field output. This estimate uses the original ZIP entry times for `B/case.txt` (17:14:44) and `B/complete.txt` (17:27:12). Video encoding followed separately.
+
+## Converging V follow-up
+
+This follow-up reverses the lateral progression of B while keeping the same nine fixed reindeer, 3 m row spacing, 40 mm grid, 100 km/h flow and 4.0752 m² projected area. Air flows right to left, so E starts wider upstream and narrows to one reindeer downstream.
+
+E averaged **2,523.078 N**; the diverging B case averaged **2,526.543 N** over the same 334 samples from 2.30688 to 5.184 s. The difference is **−3.465 N (−0.137%)**. The three block differences are small and descriptive; there is one run per layout, so this does not establish a repeatable drag reduction. See the [E force history](results/E/history.csv) and [E summary](results/E/summary.txt).
+
+<img src="results/Santa_ConvergingV_Layouts.png" alt="Plan-view layouts for paired A and downstream-converging E. Air flows from right to left." width="540">
 
 [V launcher](Santa_V.py) · [V force history](results/B/history.csv) · [V parameters](results/B/meta.json) · [Converging-V launcher](Santa_ConvergingV.py) · [E force history](results/E/history.csv) · [E parameters](results/E/meta.json) · [FluidX3D by Dr. Moritz Lehmann](https://github.com/ProjectPhysX/FluidX3D)
 
