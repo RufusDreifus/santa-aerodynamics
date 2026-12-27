@@ -10,17 +10,21 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("batch", nargs="?", type=Path, help="folder containing archived cases")
 parser.add_argument("--vee", type=Path, help="separate Santa_V_* run folder containing B")
 parser.add_argument("--converging", type=Path, help="separate Santa_ConvergingV_* run folder containing E")
+parser.add_argument("--airfoil", type=Path, help="separate Santa_AirfoilWake_* run folder containing F")
 args = parser.parse_args()
 root = args.batch or Path(__file__).resolve().parent / "results"
 vee = (args.vee or root) / "B"
 converging = (args.converging or root) / "E"
+airfoil = (args.airfoil or root) / "F"
 folders = {case: root / case for case in ("A", "D", "solo")}
 # The default archive must include B. Original local batches only have A, D and solo.
 if args.vee or not args.batch or vee.exists():
     folders["B"] = vee
 if args.converging or not args.batch or converging.exists():
     folders["E"] = converging
-areas = {"A": 1.3584, "D": 1.3584, "solo": 0.4528, "B": 4.0752, "E": 4.0752}
+if args.airfoil or not args.batch or airfoil.exists():
+    folders["F"] = airfoil
+areas = {"A": 1.3584, "D": 1.3584, "solo": 0.4528, "B": 4.0752, "E": 4.0752, "F": 2.9648}
 speed = 100 / 3.6
 drag = {}
 for case, folder in folders.items():
@@ -76,3 +80,16 @@ if "E" in drag:
         ref = mean(drag[reference][interval])
         n = len(drag["E"][interval])
         print(f"{label:8} {n:3} {e:11.3f} {ref:11.3f} {e-ref:16.3f} {e/ref-1:11.4%}")
+
+
+if "F" in drag:
+    references = [case for case in ("A", "D", "B", "E") if case in drag]
+    print("\nNACA 0018 wake-path formation. Positive F - reference means higher drag for F.")
+    print("window     n      F (N)   reference     ref (N)    F - ref (N)    F vs ref")
+    for label, interval in windows:
+        f = mean(drag["F"][interval])
+        n = len(drag["F"][interval])
+        for reference in references:
+            ref = mean(drag[reference][interval])
+            print(f"{label:8} {n:3} {f:9.3f} {reference:>9} {ref:11.3f}"
+                  f" {f-ref:13.3f} {f/ref-1:10.4%}")

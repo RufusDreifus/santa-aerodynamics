@@ -1,0 +1,13 @@
+Santa wind tunnel | F: NACA 0018 airfoil-path wake formation | 100 km/h
+Airflow is toward -X. NACA leading edge x=0; four upper/lower pairs use chord stations 0.15, 0.35, 0.60 and 0.80.
+F mean drag: 1738.343 N over 334 samples, 2.30688 to 5.18400 s.
+References over the same window: A pairs 1683.488 N, B diverging V 2526.543 N, D grid 1803.367 N, E converging V 2523.078 N.
+F - B: -788.200 N (-31.197%). F - E: -784.735 N (-31.102%).
+Projected area: A/D 1.3584 m², F 2.9648 m², B/E 4.0752 m². F maximum body-envelope span: 2.920 m.
+NACA 0018 profile is used as a plan-view placement envelope, not as a continuous solid airfoil.
+One run, fixed bodies, no sleigh or flapping. The block variation is descriptive, not a repeatability estimate.
+Block 1: 2.30688 to 3.26592 s, 1743.453 N.
+Block 2: 3.27456 to 4.22496 s, 1738.216 N.
+Block 3: 4.23360 to 5.18400 s, 1733.316 N.
+Adjacent samples are correlated. Block values are descriptive.
+Airfoil coordinates reference: UIUC Airfoil Data Site, NACA 0018 (naca0018.dat), https://m-selig.ae.illinois.edu/ads/coord_database.html
